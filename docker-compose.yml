@@ -1,0 +1,58 @@
+# =============================================================================
+# Docker Compose — LangGraph POC Environment
+# =============================================================================
+# Services:
+#   app     — Python 3.11 container for running LangGraph experiments
+#   jupyter — Jupyter Lab for interactive notebook exploration
+#
+# Quick start:
+#   cp .env.example .env      # Add your OPENAI_API_KEY
+#   docker compose up -d
+#   docker compose logs -f app
+# =============================================================================
+
+networks:
+  langgraph_network:
+    driver: bridge
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # Main App — run scripts and experiments
+  # ---------------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: langgraph_app
+    env_file: .env
+    volumes:
+      - ./src:/app/src
+      - ./notebooks:/app/notebooks
+    networks:
+      - langgraph_network
+    stdin_open: true
+    tty: true
+    # Override to run a specific example:
+    #   docker compose run app python src/01_basic_graph.py
+    command: ["python", "src/01_basic_graph.py"]
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
+  # Jupyter Lab — interactive notebook exploration
+  # ---------------------------------------------------------------------------
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: langgraph_jupyter
+    env_file: .env
+    volumes:
+      - ./src:/app/src
+      - ./notebooks:/app/notebooks
+    ports:
+      - "8888:8888"
+    networks:
+      - langgraph_network
+    command: ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root", "--NotebookApp.token=''"]
+    restart: unless-stopped
