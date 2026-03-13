@@ -2,9 +2,6 @@
 
 Exploring **LangGraph** — a framework for building stateful, multi-agent workflows using graph-based LLM orchestration.
 
-## Background
-
-I've built production RAG systems before — chunking, vector indexing, multi-source retrieval (SharePoint, GitLab Enterprise, Freshdesk), Django backend, Streamlit frontend. LangGraph is the next step: moving from linear RAG pipelines to **stateful, branching agent graphs**.
 
 ## Project Structure
 
